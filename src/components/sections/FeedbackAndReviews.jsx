@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { initialReviews } from '../../data/reviews';
+import AlpanaMotif from '../ui/AlpanaMotif';
 
-function AnonymousAvatar() {
+function AnonymousAvatar({ dark = false }) {
   return (
     <div
-      className="w-10 h-10 rounded-full bg-forest/10 border border-forest/20 flex items-center justify-center shrink-0 overflow-hidden text-forest/45"
+      className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 overflow-hidden ${
+        dark
+          ? 'bg-parchment/15 border-parchment/25 text-parchment/70'
+          : 'bg-forest/10 border-forest/20 text-forest/45'
+      }`}
       aria-hidden="true"
     >
       <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6 translate-y-0.5">
@@ -49,6 +54,7 @@ export default function FeedbackAndReviews() {
       id: `rev-${Date.now()}`,
       name: trimmedName,
       area: 'Dhaka',
+      product: 'Pitha Post Box',
       rating,
       comment: trimmedComment,
     };
@@ -191,9 +197,10 @@ export default function FeedbackAndReviews() {
       </section>
 
       {/* Customer Reviews Section */}
-      <section id="reviews" className="bg-parchment py-20 lg:py-24 border-b-2 border-forest/15">
+      <section id="reviews" className="bg-parchment py-20 lg:py-28 border-b-2 border-forest/15">
         <div className="max-w-editorial mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+          {/* Header + Rating Summary */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-14 gap-6">
             <div>
               <span className="bg-terracotta text-parchment-light px-3 py-1 rounded-sm text-xs font-mono font-bold uppercase tracking-widest">
                 ক্রেতাদের কথা &bull; CUSTOMER REVIEWS
@@ -201,39 +208,127 @@ export default function FeedbackAndReviews() {
               <h2 className="font-serif text-3xl sm:text-5xl font-black text-forest mt-3 text-balance">
                 Notes from Dhaka kitchens.
               </h2>
+              <p className="text-sm sm:text-base text-forest/75 mt-2 max-w-lg">
+                Homemade stories and honest thoughts from families who cooked along with our winter kits.
+              </p>
             </div>
-            <p className="text-sm text-forest/70 max-w-sm">
-              What families across Dhaka had to say after making their weekend batches.
-            </p>
+
+            {/* Elegant Rating Summary Pill */}
+            <div className="bg-cream rounded-2xl px-6 py-4 border-2 border-forest/20 shadow-sm flex items-center gap-5 w-fit">
+              <div className="font-serif text-3xl sm:text-4xl font-black text-forest leading-none">
+                {(reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)}
+                <span className="text-base font-sans font-normal text-forest/50 ml-1">/ 5</span>
+              </div>
+              <div className="h-9 w-px bg-forest/15" aria-hidden="true" />
+              <div className="flex flex-col gap-1">
+                <StarRow rating={Math.round(reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length)} />
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-forest/65">
+                  {reviews.length} Kitchen Notes
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {reviews.map((rev) => (
-              <article
-                key={rev.id}
-                className="bg-cream rounded-2xl p-6 border-2 border-forest/20 shadow-sm flex flex-col justify-between gap-5"
-              >
-                <div className="space-y-3">
-                  <StarRow rating={rev.rating} />
-                  <p className="text-sm text-forest/85 leading-relaxed">
-                    &ldquo;{rev.comment}&rdquo;
-                  </p>
-                </div>
+          {/* Editorial Reviews Grid: Featured Card + Secondary Cards */}
+          {(() => {
+            const [featuredReview, ...otherReviews] = reviews;
+            return (
+              <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+                {/* Featured Review Card */}
+                {featuredReview && (
+                  <article className="lg:col-span-5 bg-forest text-parchment rounded-3xl p-8 sm:p-10 border-2 border-forest shadow-stamp-terra relative overflow-hidden flex flex-col justify-between gap-8 transition-transform duration-300 hover:-translate-y-1">
+                    {/* Restrained Bengali Alpana Watermark */}
+                    <div
+                      className="absolute -bottom-12 -right-12 w-52 h-52 text-parchment/10 pointer-events-none select-none"
+                      aria-hidden="true"
+                    >
+                      <AlpanaMotif className="w-full h-full" variant="flower" />
+                    </div>
 
-                <div className="pt-4 border-t border-forest/10 flex items-center gap-3">
-                  <AnonymousAvatar />
-                  <div className="min-w-0">
-                    <p className="font-serif font-bold text-sm text-forest truncate">
-                      {rev.name}
-                    </p>
-                    <p className="text-[11px] font-mono text-forest/60">
-                      {rev.area}
-                    </p>
-                  </div>
+                    <div className="relative z-10 space-y-5">
+                      <div className="flex items-center justify-between gap-3">
+                        <StarRow rating={featuredReview.rating} />
+                        {featuredReview.product && (
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider bg-parchment/15 text-mustard px-2.5 py-1 rounded-sm border border-parchment/15">
+                            {featuredReview.product}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="relative">
+                        <span
+                          className="font-serif text-6xl leading-none text-mustard/45 block -mb-4 select-none"
+                          aria-hidden="true"
+                        >
+                          &ldquo;
+                        </span>
+                        <p className="font-serif italic text-xl sm:text-2xl text-parchment leading-relaxed">
+                          {featuredReview.comment}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="relative z-10 pt-5 border-t border-parchment/15 flex items-center gap-3.5">
+                      <AnonymousAvatar dark />
+                      <div className="min-w-0">
+                        <p className="font-serif font-bold text-base text-parchment truncate">
+                          {featuredReview.name}
+                        </p>
+                        <p className="text-xs font-mono text-parchment/65">
+                          {featuredReview.area}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                )}
+
+                {/* Smaller Secondary Review Cards */}
+                <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
+                  {otherReviews.map((rev) => (
+                    <article
+                      key={rev.id}
+                      className="bg-cream rounded-2xl p-6 border-2 border-forest/15 shadow-sm hover:border-forest hover:-translate-y-1 hover:shadow-stamp transition-all duration-300 flex flex-col justify-between gap-5"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <StarRow rating={rev.rating} />
+                          {rev.product && (
+                            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-terracotta bg-parchment px-2 py-0.5 rounded-sm border border-forest/10 truncate max-w-[140px]">
+                              {rev.product}
+                            </span>
+                          )}
+                        </div>
+
+                        <div>
+                          <span
+                            className="font-serif text-4xl leading-none text-terracotta/30 block -mb-3 select-none"
+                            aria-hidden="true"
+                          >
+                            &ldquo;
+                          </span>
+                          <p className="text-sm text-forest/85 leading-relaxed">
+                            {rev.comment}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-forest/10 flex items-center gap-3">
+                        <AnonymousAvatar />
+                        <div className="min-w-0">
+                          <p className="font-serif font-bold text-sm text-forest truncate">
+                            {rev.name}
+                          </p>
+                          <p className="text-[11px] font-mono text-forest/60">
+                            {rev.area}
+                          </p>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
                 </div>
-              </article>
-            ))}
-          </div>
+              </div>
+            );
+          })()}
         </div>
       </section>
     </>
