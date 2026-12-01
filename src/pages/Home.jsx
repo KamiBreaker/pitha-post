@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Hero from '../components/sections/Hero';
+import FeedbackAndReviews from '../components/sections/FeedbackAndReviews';
 import { Link } from 'react-router-dom';
 import { getFeaturedProduct, getProductById, availableProducts } from '../data/products';
 import { pithas } from '../data/pithas';
@@ -419,6 +420,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Feedback & Customer Reviews */}
+      <FeedbackAndReviews />
 
       {/* 6. Customer Purchase Journey & Timeline (Alternating Muted Cream) */}
       <section className="bg-cream py-20 lg:py-28 border-b-2 border-forest/15">
